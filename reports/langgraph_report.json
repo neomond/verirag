@@ -1,0 +1,109 @@
+{
+ "factory_graph": {
+  "runs": 152,
+  "status": {
+   "accepted": 151,
+   "no_instance": 1
+  },
+  "node_visits": {
+   "generate": 152,
+   "critic": 151,
+   "paraphrase": 78,
+   "verify": 78
+  },
+  "unique_accepted": 148,
+  "seconds": 0.95,
+  "example_trace": null
+ },
+ "qa_graph": {
+  "model": "scripted-policy",
+  "summary": {
+   "overall": {
+    "n": 228,
+    "accuracy": 1.0,
+    "retrieval_recall": 1.0
+   },
+   "skill": {
+    "lookup": {
+     "n": 54,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "boolean": {
+     "n": 36,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "comparison": {
+     "n": 36,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "multi_hop": {
+     "n": 23,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "aggregation": {
+     "n": 31,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "unanswerable": {
+     "n": 48,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    }
+   },
+   "domain": {
+    "plan": {
+     "n": 56,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "device": {
+     "n": 66,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "region": {
+     "n": 65,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "outage": {
+     "n": 41,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    }
+   },
+   "difficulty": {
+    "easy": {
+     "n": 45,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "medium": {
+     "n": 104,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "hard": {
+     "n": 79,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    }
+   },
+   "error_types": {}
+  },
+  "guard_verdicts": {
+   "ok_grounded": 130,
+   "ok_bool": 37,
+   "ok_derived": 13,
+   "abstained": 48
+  },
+  "avg_tool_calls": 3.44,
+  "max_tool_calls": 7,
+  "seconds": 4.49
+ }
+}

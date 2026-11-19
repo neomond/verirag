@@ -3,7 +3,8 @@ name = "verirag"
 version = "0.1.0"
 description = "Verifiable synthetic-evaluation factory for retrieval & NLP systems"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scikit-learn", "torch", "networkx", "pydantic>=2", "pyyaml"]
+dependencies = ["numpy", "scikit-learn", "torch", "networkx", "pydantic>=2", "pyyaml",
+                "langgraph", "langchain-core", "langchain-mcp-adapters", "mcp", "langchain-anthropic"]
 
 [project.optional-dependencies]
 llm = ["anthropic"]
@@ -11,6 +12,7 @@ dev = ["pytest"]
 
 [project.scripts]
 verirag = "verirag.pipeline:main"
+verirag-mcp = "verirag.mcp_server:mcp.run"
 
 [tool.setuptools.packages.find]
 include = ["verirag*"]

@@ -8,8 +8,9 @@ Everything runs offline in ~20 seconds on a laptop CPU.
 ```bash
 pip install -r requirements.txt
 python -m verirag.pipeline          # full run -> reports/REPORT.md, report.json, eval_set.jsonl
-pytest -q                           # 54 tests
-VERIRAG_USE_LLM=1 ANTHROPIC_API_KEY=... python -m verirag.pipeline   # optional: real LLM paraphraser + LLM agent
+pytest -q                           # 56 tests (incl. MCP + LangGraph integration)
+python -m verirag.agentic.run       # LangGraph agents over MCP -> reports/LANGGRAPH.md
+VERIRAG_USE_LLM=1 ANTHROPIC_API_KEY=... python -m verirag.agentic.run  # same graphs, Claude as the agent/paraphraser
 ```
 
 ## Key design decision
@@ -51,6 +52,48 @@ corpus (142 docs, 60 hard-negative distractors) │   ↑ repair   Verifier → 
 | Environment: extractive RAG reader vs tool-using agent | 49% vs 100%. Single-passage reading scores 0% on comparison and aggregation, and the oracle-retrieval ablation shows the reader, not retrieval, is the bottleneck |
 | Bias: counterfactual region-swap flip rate of the sentiment model | **31% → 6%** with CDA, **0%** with entity masking, for about 1 pt of accuracy |
 
+## Agentic layer: LangGraph + LangChain + MCP
+
+```
+ ┌──────────── MCP server  (verirag/mcp_server.py, stdio) ────────────┐
+ │ KB tools:      search · link_entities · get_entity_doc · scan_docs · corpus_contains │
+ │ Factory tools: taxonomy_cells · generate_task · verify_paraphrase · qc_check · grade_answer │
+ └───────────────▲─────────────────────────────────▲─────────────────┘
+                 │ langchain-mcp-adapters (one persistent session)
+   QA graph (LangGraph)                   Factory graph (LangGraph)
+   agent ⇄ ToolNode(MCP) → guard → END    generate → paraphrase ⇄ verify → critic → END
+                                                             └→ fallback ┘
+```
+
+- **One tool contract, three consumers.** `ToolAgent`, the LangGraph agent, and any external MCP
+  client (Claude Desktop, Cursor) all use the same functions. `LocalBackend` is the in-process
+  implementation and `mcp_server.py` exposes the same functions over MCP.
+- **QA graph** (`agentic/qa_graph.py`): a ReAct loop, where the LLM picks tools and LangGraph's
+  `ToolNode` runs them over MCP. A **groundedness guard** node then checks the answer: it must
+  appear in what the tools returned, or be a bare computed number for a count/total question.
+  Otherwise the agent is forced to abstain. There's also a step budget, and the graders are kept
+  away from the agent so it can't see labels.
+- **Factory graph** (`agentic/factory_graph.py`): the data-generation loop as a state machine.
+  It has conditional edges for repair, a fallback to template wording, and an audit trail per item.
+  Every check is an MCP call.
+- **Swappable model.** `ChatAnthropic` when `VERIRAG_USE_LLM=1`. Otherwise `ScriptedPolicyModel`
+  is used: a deterministic `BaseChatModel` that emits *one real tool call per turn* and answers only
+  from what MCP returns. CI stays reproducible while the graph, tool node and MCP transport are all
+  real code.
+- **Results (offline policy model):** 228/228 on the curated eval set inside `VerifiableEnv`,
+  averaging **3.4 MCP tool calls per question**. Guard verdicts: 130 grounded, 37 yes/no,
+  13 derived, 48 abstained, i.e. every unanswerable item. The factory graph produced 151 accepted
+  items from 152 runs in under 1 s.
+- **Bug the tests caught:** the first guard let "Zen 99" through as a "derived number" on a
+  "which is cheapest" question. Now only bare numbers can count as derived.
+
+Use the MCP server from Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{"mcpServers": {"verirag": {"command": "python", "args": ["-m", "verirag.mcp_server"],
+                            "cwd": "/path/to/verirag"}}}
+```
+
 ## How each requirement is covered
 
 | Requirement | Where | Evidence |
@@ -61,7 +104,7 @@ corpus (142 docs, 60 hard-negative distractors) │   ↑ repair   Verifier → 
 | **NLP: preprocessing, tokenisation, sentiment** | `text/preprocess.py` (Unicode normalisation, regex tokeniser, stop-words, stemmer, PII scrubbing), `text/bpe.py` (sub-word tokenizer trained from scratch), `nlp/sentiment.py` | sentiment and bias tables |
 | **Integrate AI tools to redesign workflows, measurable impact** | `synth/agents.py`: hand-writing eval items becomes an agentic factory with measured throughput, verifier precision/recall, reject reasons, and coverage gains | report §1–2 |
 | **Responsible / ethical AI** | `responsible/bias.py`: counterfactual audit, P(pos) gap by region, two mitigations compared, risk register. `preprocess.scrub_pii`. Unanswerable task family to measure hallucination and abstention | report §7 |
-| **Ongoing AI skill development: prompt/context engineering, agent orchestration** | versioned prompts in `prompts/`; Planner→Generator→Paraphraser→Verifier→Critic loop with repair and trajectories; `env/agents.py` tool-using agent plus optional grounded LLM agent | `trajectories_sample.json` |
+| **Ongoing AI skill development: prompt/context engineering, agent orchestration** | versioned prompts in `prompts/`; **LangGraph** state machines (QA ReAct agent with guard, factory loop with repair edges); **MCP** server with 10 tools consumed through **langchain-mcp-adapters**; system prompt for tool use in `qa_graph.py` | `LANGGRAPH.md`, Mermaid graphs, `test_agentic.py` |
 | **Solving ambiguous problems, proposing improvements** | the environment surfaced real data bugs, which were then fixed and guarded by regression checks (see below) | git history / tests |
 | **Pipelines that generate synthetic training data or eval tasks** | `synth/generators.py`: 6 skills × 4 domains × 3 difficulties, disjoint train/eval phrasing pools, evidence spans per item | `eval_set.jsonl`, `train_set.jsonl` |
 | **Verifiable environments & QC: harnesses, graders, contamination, taxonomy coverage** | `env/harness.py` (gym-style `reset/step`, answer and retrieval reward, slice metrics), `quality/graders.py` (typed graders plus meta-tests), `quality/checks.py`, `quality/contamination.py` (n-gram, MinHash LSH, canary), `quality/coverage.py` | report §3, §5, §6 |
@@ -106,6 +149,8 @@ verirag/
   quality/    graders.py, checks.py, contamination.py, coverage.py
   responsible/bias.py
   env/        harness.py, agents.py
+  agentic/    mcp_client.py, qa_graph.py, factory_graph.py, run.py   (LangGraph + MCP)
+  mcp_server.py
   pipeline.py, report.py
 configs/taxonomy.yaml   prompts/*.md   tests/   reports/
 ```

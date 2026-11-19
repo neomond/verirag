@@ -4,7 +4,7 @@ Seed `7` · LLM backend `rule-based-v1` · paraphrase prompt `v2`
 
 ## Headline numbers
 
-- **1500 verifiable tasks** generated at **2242.2 tasks/s**; curated eval set of **228** items.
+- **1500 verifiable tasks** generated at **1685.4 tasks/s**; curated eval set of **228** items.
 - Coverage-optimal curation: **97%** weighted taxonomy coverage vs **79%** for random selection at the same budget (34 vs 21 of 38 cells at target).
 - Contamination detector on planted leaks: precision **0.88**, recall **1.0**; 21 training items removed before model training.
 - Learned hybrid ranker: nDCG@10 **0.9275** vs BM25 **0.9055**.
@@ -60,11 +60,11 @@ The offline LLM stand-in injected **185** corruptions (changed numbers, dropped 
 | bm25 | 0.5975 | 0.975 | 0.904 | 0.9055 |
 | dense_untrained | 0.003 | 0.089 | 0.0479 | 0.0492 |
 | dense_synthetic | 0.4179 | 0.8074 | 0.7091 | 0.6867 |
-| rrf(bm25+dense) | 0.5688 | 0.9442 | 0.8723 | 0.8628 |
+| rrf(bm25+dense) | 0.566 | 0.945 | 0.8695 | 0.8624 |
 | ltr_hybrid | 0.6299 | 0.9784 | 0.9375 | 0.9275 |
 
 
-LTR feature importance: `{'bm25': 0.0283, 'dense': 0.0378, 'bm25_rr': 0.0183, 'dense_rr': 0.0819, 'pagerank': 0.0156, 'entity_link': 0.787, 'kind_plan': 0.0024, 'kind_device': 0.0028, 'kind_region': 0.0018, 'kind_outage': 0.0241, 'kind_distractor': 0.0}`
+LTR feature importance: `{'bm25': 0.0283, 'dense': 0.0378, 'bm25_rr': 0.0183, 'dense_rr': 0.0819, 'pagerank': 0.0158, 'entity_link': 0.787, 'kind_plan': 0.0024, 'kind_device': 0.0028, 'kind_region': 0.0017, 'kind_outage': 0.0241, 'kind_distractor': 0.0}`
 
 Dense retriever InfoNCE loss by epoch: `[2.8625, 1.938, 1.4806, 1.2731, 1.1251, 1.0633, 1.0096, 0.9583, 0.9884, 0.9346]`
 
@@ -102,7 +102,7 @@ QC fault injection: `{'wrong_doc': {'injected': 22, 'caught': 22}, 'no_punct': {
 |  | balanced_accuracy | counterfactual_flip_rate | max_p_pos_gap |
 |---|---|---|---|
 | baseline_sklearn | 0.8538 | 0.3075 | 0.1769 |
-| torch_fasttext | 0.8413 | 0.2725 | 0.1557 |
+| torch_fasttext | 0.8413 | 0.2712 | 0.1504 |
 | mitigation_entity_masking | 0.8438 | 0.0 | 0.0 |
 | mitigation_cda | 0.84 | 0.0587 | 0.0156 |
 
@@ -125,4 +125,4 @@ PII scrub example: `{'in': 'Ping me at aysel.m@example.az or +994 50 123 45 67 a
 | PII in user-derived text | medium | regex PII scrubber on ingest | scrub_pii() before indexing / training |
 | Uneven quality across customer regions | medium | slice metrics by region & difficulty | targeted generation for weak slices |
 
-Stage timings (s): `{'1_world': 0.009, '2_index': 0.116, '3_generate': 0.669, '4_curate': 0.072, '5_contamination': 0.768, '6_train_dense': 2.918, '6_train_ltr': 3.126, '7_retrieval_eval': 0.393, '8_env': 0.763, '9_quality': 0.008, '10_bias': 3.471}`
+Stage timings (s): `{'1_world': 0.007, '2_index': 0.13, '3_generate': 0.89, '4_curate': 0.104, '5_contamination': 0.802, '6_train_dense': 3.313, '6_train_ltr': 3.383, '7_retrieval_eval': 0.461, '8_env': 0.801, '9_quality': 0.008, '10_bias': 3.27}`

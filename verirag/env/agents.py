@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import re
+from types import SimpleNamespace
 
 from .harness import ABSTAIN_ANSWER
 
@@ -27,6 +28,14 @@ ATTR = {  # attribute -> (question cues, regex over doc text)
     "price": (("price", "cost", "pay", "bill", "azn", "set me back", "amount"), r"(\d+) AZN"),
     "neighbours": (("neighbour", "border"), r"Neighbouring regions: ([A-Za-z, ]+)\."),
 }
+class NeedTool(Exception):
+    """Signals that the policy needs a tool result it has not observed yet."""
+
+    def __init__(self, name: str, args: dict):
+        super().__init__(name)
+        self.name, self.tool_args = name, args
+
+
 MIN_CUES = ("cheap", "least", "lowest", "smallest")
 
 
@@ -41,48 +50,77 @@ def _num(s):
     return 0 if s == "no" else (10 ** 6 if s == "unlimited" else int(s))
 
 
-class ToolAgent:
+class LocalBackend:
+    """In-process implementation of the tool API. `mcp_server.py` exposes the *same*
+    functions over MCP, so ToolAgent and the LangGraph agent share one tool contract."""
+
     def __init__(self, retriever, docs, linker):
         self.r, self.linker = retriever, linker
         self.docs = {d.id: d for d in docs}
         self.by_entity = {d.entity: d for d in docs if d.entity != "none"}
+
+    def search(self, query: str, k: int = 5) -> list[dict]:
+        return [{"doc_id": d, "score": round(float(s), 4)} for d, s in self.r.search(query, k)]
+
+    def link(self, text: str) -> list[str]:
+        return self.linker.link(text)
+
+    def doc(self, entity: str) -> dict | None:
+        d = self.by_entity.get(entity)
+        return {"doc_id": d.id, "title": d.title, "text": d.text, "kind": d.kind} if d else None
+
+    def scan(self, kind: str, contains: str | None = None) -> list[dict]:
+        return [{"doc_id": d.id, "title": d.title, "text": d.text} for d in self.docs.values()
+                if d.kind == kind and (contains is None or contains in d.text)]
+
+    def contains(self, term: str) -> bool:
+        return any(term.lower() in d.text.lower() for d in self.docs.values())
+
+
+class ToolAgent:
+    def __init__(self, retriever=None, docs=None, linker=None, backend=None):
+        self.b = backend or LocalBackend(retriever, docs, linker)
         self.trace: list[str] = []
 
-    # -- tools ----------------------------------------------------------------
+    # -- tools (all go through the backend = same contract as the MCP server) ------
     def read(self, entity: str, pat: str):
-        d = self.by_entity.get(entity)
         self.trace.append(f"read({entity})")
-        m = re.search(pat, d.text) if d else None
+        d = self.b.doc(entity) if entity else None
+        m = re.search(pat, d["text"]) if d else None
         return m.group(1) if m else None
+
+    def text(self, entity: str) -> str:
+        return self.b.doc(entity)["text"]
 
     def scan(self, kind: str, must: str | None = None):
         self.trace.append(f"scan(kind={kind}, must={must})")
-        return [d for d in self.docs.values() if d.kind == kind and (must is None or must in d.text)]
+        return [SimpleNamespace(**d) for d in self.b.scan(kind, must)]
 
     def entity_by_name(self, name: str):
-        hits = self.linker.link(name)
+        hits = self.b.link(name)
         return hits[0] if hits else None
 
     # -- policy ---------------------------------------------------------------
     def act(self, question: str):
         self.trace = []
         q = question.lower()
-        hits = self.r.search(question, 5)
-        ids = [d for d, _ in hits]
-        ents = self.linker.link(question)
+        ids = [h["doc_id"] for h in self.b.search(question, 5)]
+        ents = self.b.link(question)
         non_region = [e for e in ents if not e.startswith("region:")]
         regions = [e for e in ents if e.startswith("region:")]
         inc = re.search(r"incident (\d+)", q)
         attr, pat = _attr(q)
         # grounding guard: technical qualifiers in the question (e.g. "6g") must exist in the corpus
         for tok in re.findall(r"\b\d+g\b", q):
-            if not any(tok in d.text.lower() for d in self.docs.values()):
+            if not self.b.contains(tok):
                 return ABSTAIN_ANSWER, ids
         try:
             ans = self._solve(q, ents, non_region, regions, inc, attr, pat)
+        except NeedTool:  # raised by the LangGraph cache backend: let the graph fetch it
+            raise
         except Exception:  # a tool failure must not crash the episode
             ans = None
-        gold_like = [f"doc:{e}" for e in ents if f"doc:{e}" in self.docs] + ids
+        gold_like = [f"doc:{e}" for e in ents] + ids
         return (ans if ans is not None else ABSTAIN_ANSWER), list(dict.fromkeys(gold_like))[:10]
 
     def _solve(self, q, ents, non_region, regions, inc, attr, pat):
@@ -133,13 +171,13 @@ class ToolAgent:
             vals = {e: _num(v) for e, v in vals.items() if v}
             pick = min if any(c in q for c in MIN_CUES) else max
             best = pick(vals, key=vals.get)
-            return self.docs[f"doc:{best}"].title.replace(" tariff", "").replace(" device", "").replace(" network report", "")
+            return self.b.doc(best)["title"].replace(" tariff", "").replace(" device", "").replace(" network report", "")
         # boolean ---------------------------------------------------------------------------------
         if re.match(r"^(?:\w+[,:]\s)*(does|is|can|do)\b", q.split(": ")[-1]):
             if not ents or (not non_region and not regions):
                 return None
             subj = non_region[0] if non_region else regions[-1]
-            text = self.by_entity[subj].text
+            text = self.text(subj)
             if non_region and regions and ("available" in q or "get" in q):
                 return "yes" if regions[0].split(":")[1] in re.search(r"available in ([^.]+)\.", text).group(1) else "no"
             if len(regions) == 2 and ("neighbour" in q or "border" in q):

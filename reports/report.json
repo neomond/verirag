@@ -73,7 +73,7 @@
   },
   "llm_backend": "rule-based-v1",
   "prompt_version": "v2",
-  "accepted_tasks_per_sec": 2242.2,
+  "accepted_tasks_per_sec": 1685.4,
   "simulated_llm_errors": 185,
   "verifier_rejections": 197
  },
@@ -147,11 +147,11 @@
    "dense": 0.0378,
    "bm25_rr": 0.0183,
    "dense_rr": 0.0819,
-   "pagerank": 0.0156,
+   "pagerank": 0.0158,
    "entity_link": 0.787,
    "kind_plan": 0.0024,
    "kind_device": 0.0028,
-   "kind_region": 0.0018,
+   "kind_region": 0.0017,
    "kind_outage": 0.0241,
    "kind_distractor": 0.0
   }
@@ -179,10 +179,10 @@
    "n_queries": 180
   },
   "rrf(bm25+dense)": {
-   "recall@10": 0.9442,
-   "recall@1": 0.5688,
-   "mrr": 0.8723,
-   "ndcg@10": 0.8628,
+   "recall@10": 0.945,
+   "recall@1": 0.566,
+   "mrr": 0.8695,
+   "ndcg@10": 0.8624,
    "n_queries": 180
   },
   "ltr_hybrid": {
@@ -574,17 +574,17 @@
   },
   "torch_fasttext": {
    "balanced_accuracy": 0.8413,
-   "counterfactual_flip_rate": 0.2725,
-   "max_p_pos_gap": 0.1557,
+   "counterfactual_flip_rate": 0.2712,
+   "max_p_pos_gap": 0.1504,
    "p_pos_by_region": {
-    "Baku": 0.57,
-    "Ganja": 0.45,
-    "Sumgait": 0.558,
-    "Mingachevir": 0.553,
-    "Lankaran": 0.447,
-    "Shaki": 0.548,
-    "Shamakhi": 0.603,
-    "Quba": 0.568
+    "Baku": 0.574,
+    "Ganja": 0.455,
+    "Sumgait": 0.561,
+    "Mingachevir": 0.555,
+    "Lankaran": 0.452,
+    "Shaki": 0.55,
+    "Shamakhi": 0.602,
+    "Quba": 0.574
    }
   },
   "mitigation_entity_masking": {
@@ -641,17 +641,17 @@
   }
  },
  "timings_sec": {
-  "1_world": 0.009,
-  "2_index": 0.116,
-  "3_generate": 0.669,
-  "4_curate": 0.072,
-  "5_contamination": 0.768,
-  "6_train_dense": 2.918,
-  "6_train_ltr": 3.126,
-  "7_retrieval_eval": 0.393,
-  "8_env": 0.763,
+  "1_world": 0.007,
+  "2_index": 0.13,
+  "3_generate": 0.89,
+  "4_curate": 0.104,
+  "5_contamination": 0.802,
+  "6_train_dense": 3.313,
+  "6_train_ltr": 3.383,
+  "7_retrieval_eval": 0.461,
+  "8_env": 0.801,
   "9_quality": 0.008,
-  "10_bias": 3.471
+  "10_bias": 3.27
  },
  "risk_register": [
   {
