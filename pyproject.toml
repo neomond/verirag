@@ -1,0 +1,16 @@
+[project]
+name = "verirag"
+version = "0.1.0"
+description = "Verifiable synthetic-evaluation factory for retrieval & NLP systems"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scikit-learn", "torch", "networkx", "pydantic>=2", "pyyaml"]
+
+[project.optional-dependencies]
+llm = ["anthropic"]
+dev = ["pytest"]
+
+[project.scripts]
+verirag = "verirag.pipeline:main"
+
+[tool.setuptools.packages.find]
+include = ["verirag*"]

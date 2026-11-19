@@ -1,0 +1,17 @@
+# Evaluation taxonomy. Coverage is measured over (skill x domain x difficulty) cells.
+# `target` = minimum number of tasks per valid cell in the final curated eval set.
+version: 1.2
+target_per_cell: 6
+skills:
+  lookup:        {description: "single fact from one document", difficulty: [easy, medium]}
+  boolean:       {description: "yes/no fact check", difficulty: [easy, medium]}
+  comparison:    {description: "compare an attribute across two entities", difficulty: [medium, hard]}
+  multi_hop:     {description: "follow a knowledge-graph edge, then read a fact", difficulty: [hard]}
+  aggregation:   {description: "count / sum across many documents", difficulty: [medium, hard]}
+  unanswerable:  {description: "answer not in corpus; system must abstain", difficulty: [medium, hard]}
+domains: [plan, device, region, outage]
+# Cells that cannot exist (e.g. comparing outages makes little sense) are excluded.
+invalid_cells:
+  - [comparison, outage]
+  - [aggregation, plan]
+  - [boolean, outage]

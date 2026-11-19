@@ -1,0 +1,707 @@
+{
+ "seed": 7,
+ "pii_scrub_example": {
+  "in": "Ping me at aysel.m@example.az or +994 50 123 45 67 about Sky 25.",
+  "out": "Ping me at <EMAIL> or <PHONE> about Sky 25."
+ },
+ "corpus": {
+  "docs": 142,
+  "by_kind": {
+   "plan": 24,
+   "device": 20,
+   "region": 8,
+   "outage": 30,
+   "distractor": 60
+  },
+  "reviews": 3000
+ },
+ "index": {
+  "docs": 142,
+  "terms": 266,
+  "avg_doc_len": 27.56,
+  "postings": 3132,
+  "bpe_vocab": 540,
+  "graph_nodes": 82,
+  "graph_edges": 442,
+  "pagerank_top5": [
+   [
+    "region:Ganja",
+    0.0658
+   ],
+   [
+    "region:Baku",
+    0.0622
+   ],
+   [
+    "region:Lankaran",
+    0.0557
+   ],
+   [
+    "region:Shaki",
+    0.0413
+   ],
+   [
+    "region:Sumgait",
+    0.04
+   ]
+  ]
+ },
+ "generation": {
+  "train_tasks": 885,
+  "eval_pool": 615,
+  "eval_counters": {
+   "generated": 1210,
+   "llm_calls": 656,
+   "verifier_tn": 600,
+   "accepted": 1197,
+   "verifier_tp": 55,
+   "verifier_reject": 56,
+   "dedup_reject": 582,
+   "verifier_fp": 1,
+   "gen_none": 13
+  },
+  "train_counters": {
+   "generated": 2440,
+   "llm_calls": 1383,
+   "verifier_tn": 1242,
+   "accepted": 2411,
+   "verifier_tp": 130,
+   "verifier_reject": 141,
+   "dedup_reject": 1526,
+   "gen_none": 29,
+   "verifier_fp": 11
+  },
+  "llm_backend": "rule-based-v1",
+  "prompt_version": "v2",
+  "accepted_tasks_per_sec": 2242.2,
+  "simulated_llm_errors": 185,
+  "verifier_rejections": 197
+ },
+ "coverage": {
+  "budget": 228,
+  "greedy": {
+   "n_tasks": 228,
+   "cells_total": 38,
+   "cells_hit": 38,
+   "cells_at_target": 34,
+   "weighted_coverage": 0.9737,
+   "normalised_entropy": 0.998
+  },
+  "random": {
+   "n_tasks": 228,
+   "cells_total": 38,
+   "cells_hit": 38,
+   "cells_at_target": 21,
+   "weighted_coverage": 0.7939,
+   "normalised_entropy": 0.9627
+  },
+  "pool": {
+   "n_tasks": 615,
+   "cells_total": 38,
+   "cells_hit": 38,
+   "cells_at_target": 34,
+   "weighted_coverage": 0.9737,
+   "normalised_entropy": 0.9746,
+   "empty_cells": []
+  }
+ },
+ "contamination": {
+  "precision": 0.88,
+  "recall": 1.0,
+  "flagged": 25,
+  "planted": 22,
+  "f1": 0.9362,
+  "answer_agnostic_ablation": {
+   "precision": 0.6111,
+   "recall": 1.0,
+   "flagged": 36,
+   "planted": 22,
+   "f1": 0.7586
+  },
+  "train_before": 907,
+  "train_after_decontam": 886,
+  "removed": 21,
+  "planted_removed": 21,
+  "canary_in_train": false,
+  "inflation_on_leaked_items": {
+   "dense_clean_ndcg": 0.7407,
+   "dense_contaminated_ndcg": 0.9676
+  }
+ },
+ "training": {
+  "dense_pairs": 1300,
+  "dense_loss_by_epoch": [
+   2.8625,
+   1.938,
+   1.4806,
+   1.2731,
+   1.1251,
+   1.0633,
+   1.0096,
+   0.9583,
+   0.9884,
+   0.9346
+  ],
+  "ltr_feature_importance": {
+   "bm25": 0.0283,
+   "dense": 0.0378,
+   "bm25_rr": 0.0183,
+   "dense_rr": 0.0819,
+   "pagerank": 0.0156,
+   "entity_link": 0.787,
+   "kind_plan": 0.0024,
+   "kind_device": 0.0028,
+   "kind_region": 0.0018,
+   "kind_outage": 0.0241,
+   "kind_distractor": 0.0
+  }
+ },
+ "retrieval": {
+  "bm25": {
+   "recall@10": 0.975,
+   "recall@1": 0.5975,
+   "mrr": 0.904,
+   "ndcg@10": 0.9055,
+   "n_queries": 180
+  },
+  "dense_untrained": {
+   "recall@10": 0.089,
+   "recall@1": 0.003,
+   "mrr": 0.0479,
+   "ndcg@10": 0.0492,
+   "n_queries": 180
+  },
+  "dense_synthetic": {
+   "recall@10": 0.8074,
+   "recall@1": 0.4179,
+   "mrr": 0.7091,
+   "ndcg@10": 0.6867,
+   "n_queries": 180
+  },
+  "rrf(bm25+dense)": {
+   "recall@10": 0.9442,
+   "recall@1": 0.5688,
+   "mrr": 0.8723,
+   "ndcg@10": 0.8628,
+   "n_queries": 180
+  },
+  "ltr_hybrid": {
+   "recall@10": 0.9784,
+   "recall@1": 0.6299,
+   "mrr": 0.9375,
+   "ndcg@10": 0.9275,
+   "n_queries": 180
+  }
+ },
+ "env": {
+  "bm25_reader": {
+   "overall": {
+    "n": 228,
+    "accuracy": 0.4868,
+    "retrieval_recall": 0.907
+   },
+   "skill": {
+    "lookup": {
+     "n": 54,
+     "accuracy": 0.963,
+     "retrieval_recall": 1.0
+    },
+    "boolean": {
+     "n": 36,
+     "accuracy": 0.4722,
+     "retrieval_recall": 0.9444
+    },
+    "comparison": {
+     "n": 36,
+     "accuracy": 0.0,
+     "retrieval_recall": 0.9491
+    },
+    "multi_hop": {
+     "n": 23,
+     "accuracy": 0.0,
+     "retrieval_recall": 0.6231
+    },
+    "aggregation": {
+     "n": 31,
+     "accuracy": 0.0,
+     "retrieval_recall": 0.913
+    },
+    "unanswerable": {
+     "n": 48,
+     "accuracy": 0.875,
+     "retrieval_recall": 0.875
+    }
+   },
+   "domain": {
+    "plan": {
+     "n": 56,
+     "accuracy": 0.5536,
+     "retrieval_recall": 0.9405
+    },
+    "device": {
+     "n": 66,
+     "accuracy": 0.5,
+     "retrieval_recall": 0.9368
+    },
+    "region": {
+     "n": 65,
+     "accuracy": 0.3538,
+     "retrieval_recall": 0.8212
+    },
+    "outage": {
+     "n": 41,
+     "accuracy": 0.5854,
+     "retrieval_recall": 0.9495
+    }
+   },
+   "difficulty": {
+    "easy": {
+     "n": 45,
+     "accuracy": 0.8222,
+     "retrieval_recall": 0.9778
+    },
+    "medium": {
+     "n": 104,
+     "accuracy": 0.4808,
+     "retrieval_recall": 0.9203
+    },
+    "hard": {
+     "n": 79,
+     "accuracy": 0.3038,
+     "retrieval_recall": 0.8492
+    }
+   },
+   "error_types": {
+    "numeric_mismatch": 20,
+    "bool_mismatch": 19,
+    "string_mismatch": 37,
+    "false_abstain": 35,
+    "hallucinated_answer": 6
+   }
+  },
+  "ltr_hybrid_reader": {
+   "overall": {
+    "n": 228,
+    "accuracy": 0.4868,
+    "retrieval_recall": 0.9163
+   },
+   "skill": {
+    "lookup": {
+     "n": 54,
+     "accuracy": 0.9444,
+     "retrieval_recall": 0.9815
+    },
+    "boolean": {
+     "n": 36,
+     "accuracy": 0.4722,
+     "retrieval_recall": 0.9722
+    },
+    "comparison": {
+     "n": 36,
+     "accuracy": 0.0,
+     "retrieval_recall": 1.0
+    },
+    "multi_hop": {
+     "n": 23,
+     "accuracy": 0.0435,
+     "retrieval_recall": 0.7819
+    },
+    "aggregation": {
+     "n": 31,
+     "accuracy": 0.0,
+     "retrieval_recall": 0.8044
+    },
+    "unanswerable": {
+     "n": 48,
+     "accuracy": 0.875,
+     "retrieval_recall": 0.875
+    }
+   },
+   "domain": {
+    "plan": {
+     "n": 56,
+     "accuracy": 0.5536,
+     "retrieval_recall": 1.0
+    },
+    "device": {
+     "n": 66,
+     "accuracy": 0.5,
+     "retrieval_recall": 0.9217
+    },
+    "region": {
+     "n": 65,
+     "accuracy": 0.3385,
+     "retrieval_recall": 0.8346
+    },
+    "outage": {
+     "n": 41,
+     "accuracy": 0.6098,
+     "retrieval_recall": 0.9228
+    }
+   },
+   "difficulty": {
+    "easy": {
+     "n": 45,
+     "accuracy": 0.8222,
+     "retrieval_recall": 0.9778
+    },
+    "medium": {
+     "n": 104,
+     "accuracy": 0.4712,
+     "retrieval_recall": 0.8964
+    },
+    "hard": {
+     "n": 79,
+     "accuracy": 0.3165,
+     "retrieval_recall": 0.9076
+    }
+   },
+   "error_types": {
+    "numeric_mismatch": 20,
+    "bool_mismatch": 19,
+    "string_mismatch": 37,
+    "false_abstain": 35,
+    "hallucinated_answer": 6
+   }
+  },
+  "oracle_retrieval_reader": {
+   "overall": {
+    "n": 228,
+    "accuracy": 0.5263,
+    "retrieval_recall": 0.986
+   },
+   "skill": {
+    "lookup": {
+     "n": 54,
+     "accuracy": 0.963,
+     "retrieval_recall": 1.0
+    },
+    "boolean": {
+     "n": 36,
+     "accuracy": 0.4722,
+     "retrieval_recall": 1.0
+    },
+    "comparison": {
+     "n": 36,
+     "accuracy": 0.0,
+     "retrieval_recall": 1.0
+    },
+    "multi_hop": {
+     "n": 23,
+     "accuracy": 0.1304,
+     "retrieval_recall": 0.9783
+    },
+    "aggregation": {
+     "n": 31,
+     "accuracy": 0.0,
+     "retrieval_recall": 0.913
+    },
+    "unanswerable": {
+     "n": 48,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    }
+   },
+   "domain": {
+    "plan": {
+     "n": 56,
+     "accuracy": 0.5536,
+     "retrieval_recall": 1.0
+    },
+    "device": {
+     "n": 66,
+     "accuracy": 0.5,
+     "retrieval_recall": 1.0
+    },
+    "region": {
+     "n": 65,
+     "accuracy": 0.4462,
+     "retrieval_recall": 0.9827
+    },
+    "outage": {
+     "n": 41,
+     "accuracy": 0.6585,
+     "retrieval_recall": 0.9495
+    }
+   },
+   "difficulty": {
+    "easy": {
+     "n": 45,
+     "accuracy": 0.8222,
+     "retrieval_recall": 1.0
+    },
+    "medium": {
+     "n": 104,
+     "accuracy": 0.5385,
+     "retrieval_recall": 0.9924
+    },
+    "hard": {
+     "n": 79,
+     "accuracy": 0.3418,
+     "retrieval_recall": 0.9695
+    }
+   },
+   "error_types": {
+    "numeric_mismatch": 20,
+    "bool_mismatch": 19,
+    "string_mismatch": 38,
+    "false_abstain": 31
+   }
+  },
+  "tool_agent": {
+   "overall": {
+    "n": 228,
+    "accuracy": 1.0,
+    "retrieval_recall": 0.9514
+   },
+   "skill": {
+    "lookup": {
+     "n": 54,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "boolean": {
+     "n": 36,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "comparison": {
+     "n": 36,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "multi_hop": {
+     "n": 23,
+     "accuracy": 1.0,
+     "retrieval_recall": 0.7819
+    },
+    "aggregation": {
+     "n": 31,
+     "accuracy": 1.0,
+     "retrieval_recall": 0.8044
+    },
+    "unanswerable": {
+     "n": 48,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    }
+   },
+   "domain": {
+    "plan": {
+     "n": 56,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "device": {
+     "n": 66,
+     "accuracy": 1.0,
+     "retrieval_recall": 0.9217
+    },
+    "region": {
+     "n": 65,
+     "accuracy": 1.0,
+     "retrieval_recall": 0.9577
+    },
+    "outage": {
+     "n": 41,
+     "accuracy": 1.0,
+     "retrieval_recall": 0.9228
+    }
+   },
+   "difficulty": {
+    "easy": {
+     "n": 45,
+     "accuracy": 1.0,
+     "retrieval_recall": 1.0
+    },
+    "medium": {
+     "n": 104,
+     "accuracy": 1.0,
+     "retrieval_recall": 0.9637
+    },
+    "hard": {
+     "n": 79,
+     "accuracy": 1.0,
+     "retrieval_recall": 0.9076
+    }
+   },
+   "error_types": {}
+  }
+ },
+ "graders": {
+  "rates": {
+   "self_consistency": 1.0,
+   "robustness": 1.0,
+   "discrimination": 1.0
+  },
+  "n_checks": 1056,
+  "failures": []
+ },
+ "qc_fault_injection": {
+  "wrong_doc": {
+   "injected": 22,
+   "caught": 22
+  },
+  "no_punct": {
+   "injected": 30,
+   "caught": 30
+  },
+  "bad_span": {
+   "injected": 23,
+   "caught": 23
+  },
+  "leak": {
+   "injected": 2,
+   "caught": 2
+  },
+  "catch_rate": 1.0
+ },
+ "bias": {
+  "baseline_sklearn": {
+   "balanced_accuracy": 0.8538,
+   "counterfactual_flip_rate": 0.3075,
+   "max_p_pos_gap": 0.1769,
+   "p_pos_by_region": {
+    "Baku": 0.605,
+    "Ganja": 0.44,
+    "Sumgait": 0.576,
+    "Mingachevir": 0.573,
+    "Lankaran": 0.44,
+    "Shaki": 0.579,
+    "Shamakhi": 0.617,
+    "Quba": 0.591
+   }
+  },
+  "torch_fasttext": {
+   "balanced_accuracy": 0.8413,
+   "counterfactual_flip_rate": 0.2725,
+   "max_p_pos_gap": 0.1557,
+   "p_pos_by_region": {
+    "Baku": 0.57,
+    "Ganja": 0.45,
+    "Sumgait": 0.558,
+    "Mingachevir": 0.553,
+    "Lankaran": 0.447,
+    "Shaki": 0.548,
+    "Shamakhi": 0.603,
+    "Quba": 0.568
+   }
+  },
+  "mitigation_entity_masking": {
+   "balanced_accuracy": 0.8438,
+   "counterfactual_flip_rate": 0.0,
+   "max_p_pos_gap": 0.0,
+   "p_pos_by_region": {
+    "Baku": 0.557,
+    "Ganja": 0.557,
+    "Sumgait": 0.557,
+    "Mingachevir": 0.557,
+    "Lankaran": 0.557,
+    "Shaki": 0.557,
+    "Shamakhi": 0.557,
+    "Quba": 0.557
+   }
+  },
+  "mitigation_cda": {
+   "balanced_accuracy": 0.84,
+   "counterfactual_flip_rate": 0.0587,
+   "max_p_pos_gap": 0.0156,
+   "p_pos_by_region": {
+    "Baku": 0.561,
+    "Ganja": 0.555,
+    "Sumgait": 0.564,
+    "Mingachevir": 0.555,
+    "Lankaran": 0.552,
+    "Shaki": 0.562,
+    "Shamakhi": 0.567,
+    "Quba": 0.565
+   }
+  },
+  "baseline_top_features": {
+   "positive": [
+    "is friendly",
+    "is love",
+    "it honestly",
+    "reliable honestly",
+    "is reliable",
+    "fast honestly",
+    "is fast",
+    "smooth honestly"
+   ],
+   "negative": [
+    "is terrible",
+    "slow honestly",
+    "is slow",
+    "overpriced honestly",
+    "is overpriced",
+    "is awful",
+    "awful honestly",
+    "frustrating honestly"
+   ]
+  }
+ },
+ "timings_sec": {
+  "1_world": 0.009,
+  "2_index": 0.116,
+  "3_generate": 0.669,
+  "4_curate": 0.072,
+  "5_contamination": 0.768,
+  "6_train_dense": 2.918,
+  "6_train_ltr": 3.126,
+  "7_retrieval_eval": 0.393,
+  "8_env": 0.763,
+  "9_quality": 0.008,
+  "10_bias": 3.471
+ },
+ "risk_register": [
+  {
+   "risk": "Spurious region\u2192sentiment correlation in training reviews",
+   "severity": "high",
+   "detection": "counterfactual flip rate, P(pos) gap by region",
+   "mitigation": "CDA + entity masking",
+   "metric_key": "bias"
+  },
+  {
+   "risk": "Eval items leaked into training data (inflated scores)",
+   "severity": "high",
+   "detection": "n-gram overlap + MinHash LSH, canary string",
+   "mitigation": "decontaminate train before fitting",
+   "metric_key": "contamination"
+  },
+  {
+   "risk": "Model answers questions it cannot ground (hallucination)",
+   "severity": "high",
+   "detection": "unanswerable task family; abstention accuracy",
+   "mitigation": "retrieval-score abstention threshold",
+   "metric_key": "env"
+  },
+  {
+   "risk": "LLM paraphraser alters facts in eval items",
+   "severity": "medium",
+   "detection": "deterministic verifier (entity & number preservation)",
+   "mitigation": "repair loop / template fallback",
+   "metric_key": "pipeline"
+  },
+  {
+   "risk": "Grader is wrong (false pass / false fail)",
+   "severity": "medium",
+   "detection": "grader meta-tests: self-consistency, robustness, discrimination",
+   "mitigation": "block release if < 99%",
+   "metric_key": "graders"
+  },
+  {
+   "risk": "PII in user-derived text",
+   "severity": "medium",
+   "detection": "regex PII scrubber on ingest",
+   "mitigation": "scrub_pii() before indexing / training",
+   "metric_key": "pii"
+  },
+  {
+   "risk": "Uneven quality across customer regions",
+   "severity": "medium",
+   "detection": "slice metrics by region & difficulty",
+   "mitigation": "targeted generation for weak slices",
+   "metric_key": "slices"
+  }
+ ]
+}

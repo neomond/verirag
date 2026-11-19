@@ -1,0 +1,111 @@
+# VeriRAG — a verifiable synthetic-evaluation factory for retrieval & NLP systems
+
+VeriRAG generates **verifiable** evaluation and training tasks for a telecom customer-support
+assistant, curates them for **taxonomy coverage**, guards them against **contamination**, grades
+systems automatically inside a **gym-style environment**, and audits the NLP models for **bias**.
+Everything runs offline in ~20 seconds on a laptop CPU.
+
+```bash
+pip install -r requirements.txt
+python -m verirag.pipeline          # full run -> reports/REPORT.md, report.json, eval_set.jsonl
+pytest -q                           # 54 tests
+VERIRAG_USE_LLM=1 ANTHROPIC_API_KEY=... python -m verirag.pipeline   # optional: real LLM paraphraser + LLM agent
+```
+
+## Key design decision
+
+> **The program owns the truth. The LLM only writes the wording.**
+
+The knowledge base is rendered from a structured world (plans, devices, regions, outages, plus a
+knowledge graph). So every answer and every evidence span is computed by code, and any task can be
+checked mechanically. LLMs paraphrase questions, and a deterministic verifier rejects any rewrite
+that changes an entity, a number or a meaning-critical term.
+
+```
+world (typed facts + knowledge graph)
+   │ render                                   ┌──────────── agent loop ────────────┐
+   ▼                                          │ Planner → Generator → Paraphraser   │
+corpus (142 docs, 60 hard-negative distractors) │   ↑ repair   Verifier → Critic(QC) │
+   │                                          └──────────────────┬──────────────────┘
+   ├─► BM25 inverted index ─┐                                     ▼
+   ├─► BPE → PyTorch dense ─┼─► hybrid LTR ranker      train pool    eval pool
+   └─► KG + PageRank ───────┘                             │   contamination   │ coverage-optimal
+                                                          │◄── detect+clean ──┤ greedy curation
+                                                          ▼                   ▼
+                                                   train retrievers    VerifiableEnv ◄── agents
+```
+
+## Results (seed 7, `reports/REPORT.md`)
+
+| What | Result |
+|---|---|
+| Task throughput | ~1,500 verifiable tasks in under 1 s, 38 taxonomy cells |
+| Coverage-optimal curation (greedy submodular vs random, same 228-item budget) | **97% vs 79%** weighted coverage; 34 vs 21 cells at target |
+| Paraphrase verifier vs injected LLM errors | **100% recall**, ~94% precision |
+| Contamination detection on planted leaks (verbatim + paraphrased) | precision **0.88**, recall **1.0** (answer-agnostic ablation: precision 0.58) |
+| Why decontamination matters | dense retriever trained on leaked data: nDCG@10 on leaked items **0.78 → 0.98** (inflated) |
+| Dense retriever trained only on synthetic pairs | nDCG@10 **0.05 → 0.70** vs untrained |
+| Learned hybrid ranker (BM25 + dense + PageRank + entity-link features) | nDCG@10 **0.93** vs BM25 0.91, MRR 0.95 |
+| Grader meta-tests (self-consistency / robustness / discrimination) | 1.0 / 1.0 / 1.0 over 1,056 checks |
+| QC fault injection (bad spans, phantom gold docs, answer leaks, formatting) | **100%** caught |
+| Environment: extractive RAG reader vs tool-using agent | 49% vs 100%. Single-passage reading scores 0% on comparison and aggregation, and the oracle-retrieval ablation shows the reader, not retrieval, is the bottleneck |
+| Bias: counterfactual region-swap flip rate of the sentiment model | **31% → 6%** with CDA, **0%** with entity masking, for about 1 pt of accuracy |
+
+## How each requirement is covered
+
+| Requirement | Where | Evidence |
+|---|---|---|
+| **TensorFlow / PyTorch / scikit-learn** | `retrieval/dense.py` (PyTorch dual encoder, InfoNCE with in-batch negatives), `nlp/sentiment.py` (PyTorch fastText + sklearn TF-IDF/LR), `retrieval/ltr.py` (sklearn GBDT ranker) | loss curve and metrics in the report |
+| **Information retrieval: indexing, querying, ranking** | `retrieval/index.py`: inverted index, postings, field boosting, term-at-a-time BM25, heap top-k. `ltr.py`: candidate generation → features → learned rerank, plus RRF. `metrics.py`: Recall@k, MRR, nDCG | retrieval table across 5 systems |
+| **Data structures & algorithms, graph theory, optimisation** | `retrieval/graph.py`: PageRank by power iteration, BFS shortest paths for multi-hop generation, longest-match entity linking. `quality/coverage.py`: budgeted max-coverage with greedy (1−1/e) submodular selection. `quality/contamination.py`: MinHash plus LSH banding. `text/bpe.py`: BPE merges | greedy vs random coverage, LSH candidate counts |
+| **NLP: preprocessing, tokenisation, sentiment** | `text/preprocess.py` (Unicode normalisation, regex tokeniser, stop-words, stemmer, PII scrubbing), `text/bpe.py` (sub-word tokenizer trained from scratch), `nlp/sentiment.py` | sentiment and bias tables |
+| **Integrate AI tools to redesign workflows, measurable impact** | `synth/agents.py`: hand-writing eval items becomes an agentic factory with measured throughput, verifier precision/recall, reject reasons, and coverage gains | report §1–2 |
+| **Responsible / ethical AI** | `responsible/bias.py`: counterfactual audit, P(pos) gap by region, two mitigations compared, risk register. `preprocess.scrub_pii`. Unanswerable task family to measure hallucination and abstention | report §7 |
+| **Ongoing AI skill development: prompt/context engineering, agent orchestration** | versioned prompts in `prompts/`; Planner→Generator→Paraphraser→Verifier→Critic loop with repair and trajectories; `env/agents.py` tool-using agent plus optional grounded LLM agent | `trajectories_sample.json` |
+| **Solving ambiguous problems, proposing improvements** | the environment surfaced real data bugs, which were then fixed and guarded by regression checks (see below) | git history / tests |
+| **Pipelines that generate synthetic training data or eval tasks** | `synth/generators.py`: 6 skills × 4 domains × 3 difficulties, disjoint train/eval phrasing pools, evidence spans per item | `eval_set.jsonl`, `train_set.jsonl` |
+| **Verifiable environments & QC: harnesses, graders, contamination, taxonomy coverage** | `env/harness.py` (gym-style `reset/step`, answer and retrieval reward, slice metrics), `quality/graders.py` (typed graders plus meta-tests), `quality/checks.py`, `quality/contamination.py` (n-gram, MinHash LSH, canary), `quality/coverage.py` | report §3, §5, §6 |
+
+## Bugs the system caught (interview stories)
+
+1. **Self-referential questions.** The environment showed the tool agent abstaining on "Does
+   Mingachevir border Mingachevir?". The cause was a generator bug. I fixed the generator and added
+   a `self_relation` QC rule so it can't come back.
+2. **Entity-linking substring bug.** A test showed "Nova 100" linking to the real plan "Nova 10", so
+   a fake-entity unanswerable item looked answerable. I switched to word-boundary longest-match
+   linking.
+3. **Verifier blind spot.** The verifier's own confusion matrix showed 30 missed corruptions, for
+   example "…fastest on average?" → "…fastest on it?". I added protected domain terms and a
+   dangling-pronoun check, which brought recall to 100%. This deliberately trades some precision:
+   a wrong eval item costs much more than a discarded paraphrase.
+4. **Template-sibling false positives in contamination.** The answer-agnostic detector flagged
+   items that only shared a template. Making the detector answer-aware raised precision from
+   0.58 to 0.88 at the same recall.
+
+## Honest limitations
+
+- The world is synthetic, which is what makes it verifiable. The method carries over to real KBs
+  wherever answers can be computed from structured sources (product catalogues, tariff tables,
+  incident logs).
+- The default "LLM" is a deterministic rule-based stand-in that injects errors, so the run is
+  reproducible without an API key. Set `VERIRAG_USE_LLM=1` to use Claude.
+- `ToolAgent` is a reference solver. Its 100% score is a **solvability check** (every item can be
+  answered from the corpus alone), not a claim about model quality. It was debugged on seed 7 and
+  also scores 100% on held-out seed 13, but it shares the templates.
+- Next steps: an LLM-as-judge for free-text answers, with agreement measured against the exact
+  graders; difficulty calibration with IRT; adversarial paraphrase generation.
+
+## Layout
+
+```
+verirag/
+  world.py, corpus.py            structured world → documents, reviews
+  text/       preprocess.py, bpe.py
+  retrieval/  index.py, dense.py, graph.py, ltr.py, metrics.py
+  synth/      schema.py, generators.py, agents.py
+  quality/    graders.py, checks.py, contamination.py, coverage.py
+  responsible/bias.py
+  env/        harness.py, agents.py
+  pipeline.py, report.py
+configs/taxonomy.yaml   prompts/*.md   tests/   reports/
+```

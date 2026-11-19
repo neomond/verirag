@@ -1,0 +1,419 @@
+[
+ {
+  "cell": [
+   "multi_hop",
+   "device",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "multi_hop",
+   "outage",
+   "hard"
+  ],
+  "accepted": false,
+  "steps": [
+   {
+    "step": "generate",
+    "status": "no_valid_instance"
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-842f953808",
+    "template": "lookup.plan.minutes.1"
+   },
+   {
+    "step": "paraphrase",
+    "attempt": 0,
+    "out": "Quick question: what is the minutes allowance on the Volt Max plan?",
+    "issues": []
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-186eee827d",
+    "template": "lookup.plan.data.1"
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-c1ec5fdc11",
+    "template": "lookup.plan.data.1"
+   },
+   {
+    "step": "paraphrase",
+    "attempt": 0,
+    "out": "Quick question: what is the data allowance of Sky 51 in GB?",
+    "issues": [
+     "entity_dropped:Sky 50",
+     "numbers_changed"
+    ]
+   },
+   {
+    "step": "paraphrase",
+    "attempt": 1,
+    "out": "What is the data allowance of Sky 50 in GB?",
+    "issues": []
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-3481c8538b",
+    "template": "lookup.plan.data.1"
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-8e9ae69807",
+    "template": "lookup.plan.price.1"
+   },
+   {
+    "step": "paraphrase",
+    "attempt": 0,
+    "out": "Please help: how many AZN per month does the Zen 10 plan cost?",
+    "issues": []
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-bf8da20346",
+    "template": "lookup.plan.contract.1"
+   },
+   {
+    "step": "paraphrase",
+    "attempt": 0,
+    "out": "Please help: what contract length in months does Pulse Max require?",
+    "issues": []
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-779031a99b",
+    "template": "lookup.plan.launch.1"
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-cd97301918",
+    "template": "lookup.plan.price.1"
+   },
+   {
+    "step": "paraphrase",
+    "attempt": 0,
+    "out": "How many AZN per month does the Pulse 10 plan cost?",
+    "issues": []
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-389a6c9148",
+    "template": "lookup.plan.price.1"
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "cell": [
+   "lookup",
+   "plan",
+   "easy"
+  ],
+  "accepted": true,
+  "steps": [
+   {
+    "step": "generate",
+    "id": "t-52ec2d87fa",
+    "template": "lookup.plan.contract.1"
+   },
+   {
+    "step": "paraphrase",
+    "attempt": 0,
+    "out": "Please help: what contract length in months does Nova 10 require?",
+    "issues": []
+   },
+   {
+    "step": "critic",
+    "issues": []
+   }
+  ]
+ }
+]
