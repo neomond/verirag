@@ -34,17 +34,16 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
 from ..env.agents import NeedTool, ToolAgent
-from ..env.harness import ABSTAIN_ANSWER
+from .guard import AGG_CUES, groundedness_guard  # noqa: F401  (re-exported for existing imports)
 from .mcp_client import tool_text
+
+__all__ = ["AGG_CUES", "groundedness_guard"]
 
 SYSTEM = """You are Nimbus Telecom's support assistant. Answer ONLY from tool results.
 Tools: search, link_entities, get_entity_doc, scan_docs, corpus_contains.
 Strategy: link entities in the question -> read their documents -> for comparisons read every option,
 for counts/totals use scan_docs -> answer with just the value (number, name, yes/no).
 If the knowledge base does not contain the answer, reply exactly: UNANSWERABLE."""
-
-AGG_CUES = ("how many", "count", "total", "average", "summed", "cheapest", "longest")
-
 
 class QAState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
@@ -123,26 +122,6 @@ def get_chat_model():
 # ----------------------------------------------------------------------------- guard
 def _observations(messages) -> str:
     return "\n".join(tool_text(m.content) for m in messages if isinstance(m, ToolMessage))
-
-
-def groundedness_guard(question: str, answer: str, observations: str) -> tuple[str, str]:
-    """Returns (final_answer, verdict). Derived numbers are allowed for aggregation-style questions only."""
-    a = answer.strip()
-    if not a or "unanswerable" in a.lower() or a == ABSTAIN_ANSWER:
-        return ABSTAIN_ANSWER, "abstained"
-    if a.lower() in ("yes", "no") or a.lower().startswith(("yes", "no")):
-        return a, "ok_bool"
-    obs = observations.lower()
-    nums = re.findall(r"\d+", a)
-    if nums and all(n in obs for n in nums):
-        return a, "ok_grounded"
-    # a computed value (count/sum/avg) may legitimately not appear verbatim — but only a bare number,
-    # never a name like "Zen 99" that merely contains digits
-    if re.fullmatch(r"-?\d+(\.\d+)?", a) and any(c in question.lower() for c in AGG_CUES):
-        return a, "ok_derived"
-    if not nums and a.lower().strip(". ") in obs:
-        return a, "ok_grounded"
-    return ABSTAIN_ANSWER, "blocked_ungrounded"
 
 
 # ----------------------------------------------------------------------------- graph
