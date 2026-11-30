@@ -1,6 +1,7 @@
 # Engineering notes
 
-Buyer-facing summary, the offline demo, and the published scorecard are in [README.md](README.md).
+Buyer-facing summary, the live demo, and the published scorecard are in [README.md](README.md).
+Live app: [verirag-mm98vvktebrnhef4tcdfez.streamlit.app](https://verirag-mm98vvktebrnhef4tcdfez.streamlit.app).
 This file is the job-application map: how each requirement is covered, the architecture, and the interview stories.
 
 # VeriRAG — a verifiable synthetic-evaluation factory for retrieval & NLP systems

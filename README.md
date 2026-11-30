@@ -2,6 +2,12 @@
 
 A checkable telecom support assistant. The catalogue is generated from structured facts, so every answer can be graded by the program.
 
+**[Open the live demo](https://verirag-mm98vvktebrnhef4tcdfez.streamlit.app)** · [GitHub Actions](https://github.com/neomond/verirag/actions)
+
+On “which plan is cheaper?”, the basic chatbot quotes a number. The guarded assistant names the cheaper plan. An invented reply (`Zen 99`) is refused.
+
+![Basic chatbot answers 8; guarded assistant answers Sky 10](docs/demo-cheaper-plan.jpg)
+
 ## What a buyer should know
 
 A basic document chatbot answered **49%** of 228 customer questions correctly. On comparison and total questions, such as "Which plan is cheaper?", it scored **0%**. Those are the questions customers actually ask. Handing that chatbot the right document first only lifted the overall score to **53%**. Search was already finding the pages. One passage cannot compare two plans or add up a total.
@@ -12,12 +18,14 @@ Phone numbers, email addresses, and card numbers are replaced with placeholders 
 
 ## Try it
 
+Live: [verirag-mm98vvktebrnhef4tcdfez.streamlit.app](https://verirag-mm98vvktebrnhef4tcdfez.streamlit.app). Press **Which plan is cheaper?** then **Ask for something we don't sell**, then open **Scorecard**.
+
+To run it on your machine:
+
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-The first tab asks the basic chatbot and the guarded assistant the same question. The assistant refuses when the catalogue does not support an answer, and a panel shows the guard blocking an invented reply ("Zen 99"). The second tab is the scorecard for the published offline run (seed 7).
 
 Nothing is sent to a paid model. This repo has no live-model score and no cost per 1,000 questions.
 
